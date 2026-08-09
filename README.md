@@ -148,7 +148,7 @@ The entire terrain mesh size is 128K * 128K. <br>
    
 ## Space partition and LOD
 
-The algorithm uses and octree to partition the world. <br>
+The algorithm uses an octree to partition the world. <br>
 Each octree node is called a cube. <br>
 The root cube size is 2^31, with lod level 0, <br>
 leaf cube size is 2^15 (32768), with lod level 16.
