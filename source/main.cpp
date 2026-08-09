@@ -37,14 +37,20 @@ constexpr int MENU_TERRAIN_TEX_MOD = 51;
 constexpr int MENU_TERRAIN_HEIGHT_MOD = 52;
 constexpr int MENU_TERRAIN_DISCARD_MOD = 53;
 
+// save as raw
+constexpr int MENU_EXPORT_TO_RAW_4K = 61;
+constexpr int MENU_EXPORT_TO_RAW_8K = 62;
+constexpr int MENU_EXPORT_TO_RAW_16K = 63;
+
 // exit
-constexpr int MENU_CLOSE = 61;
+constexpr int MENU_CLOSE = 71;
 
 // menus
 static int g_menu_draw_parts;
 static int g_menu_terrain_draw_opts;
 static int g_menu_terrain_modifier_opts;
 static int g_menu_choose_level;
+static int g_menu_export;
 static int g_main_menu;
 
 // glut (ubuntu): Menu manipulation not allowed while menus in use.
@@ -311,6 +317,15 @@ static void OnMenu(int menu) {
 		g_app.ToggleTerrainModOption(TERRAIN_DISCARD_MOD);
 		g_update_menu_flags |= UPDATE_MENU_TERRAIN_MODIFIER_OPTS;
 		break;
+	case MENU_EXPORT_TO_RAW_4K:
+		g_app.ExportTerrainToRaw(Level::export_size_t::SIZE_4K);
+		break;
+	case MENU_EXPORT_TO_RAW_8K:
+		g_app.ExportTerrainToRaw(Level::export_size_t::SIZE_8K);
+		break;
+	case MENU_EXPORT_TO_RAW_16K:
+		g_app.ExportTerrainToRaw(Level::export_size_t::SIZE_16K);
+		break;
 	case MENU_CLOSE:
 		glutLeaveMainLoop();
 		break;
@@ -436,12 +451,18 @@ int main(int argc, char **argv) {
 		glutAddMenuEntry("", i);
 	}
 
+	g_menu_export = glutCreateMenu(OnMenu);
+	glutAddMenuEntry("raw format (4k)", MENU_EXPORT_TO_RAW_4K);
+	glutAddMenuEntry("raw format (8k)", MENU_EXPORT_TO_RAW_8K);
+	glutAddMenuEntry("raw format (16k)", MENU_EXPORT_TO_RAW_16K);
+
 	g_main_menu = glutCreateMenu(OnMenu);
 	glutAddMenuEntry("", MENU_OVERLAY_WIREFRAME);
 	glutAddSubMenu("Draw Parts", g_menu_draw_parts);
 	glutAddSubMenu("Terrain Draw Options", g_menu_terrain_draw_opts);
 	glutAddSubMenu("Terrain Mod Options", g_menu_terrain_modifier_opts);
 	glutAddSubMenu("Choose Level", g_menu_choose_level);
+	glutAddSubMenu("Export", g_menu_export);
 	glutAddMenuEntry("Close", MENU_CLOSE);
 
 	// bind to right button

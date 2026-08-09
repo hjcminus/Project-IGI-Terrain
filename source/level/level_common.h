@@ -17,6 +17,7 @@ constexpr uint32_t	INVALID_FRAME = -1;
 // cube dimension
 constexpr int		ROOT_CUBE_HALF_SIZE = 1 << 30;
 constexpr int		LEVEL1_CUBE_HALF_SIZE = ROOT_CUBE_HALF_SIZE >> 1;
+constexpr int		LEAF_CUBE_SIZE = 16384;
 
  /*
  ================================================================================

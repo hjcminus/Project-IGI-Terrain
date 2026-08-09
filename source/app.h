@@ -34,6 +34,8 @@ public:
 	int						GetTerrainDrawOptions() const;
 	int						GetTerrainModOptions() const;
 
+	void					ExportTerrainToRaw(Level::export_size_t sz);
+
 	// events
 	void					OnWindowResize(int width, int height);
 	void					OnDisplay();

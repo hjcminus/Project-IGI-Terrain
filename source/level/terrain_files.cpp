@@ -24,7 +24,7 @@ bool LMP_Load(const char* filename, pics_s& pics) {
 	int32_t read = 0;
 	while (read < sz) {
 		const uint8_t* cur = ((const uint8_t*)buf + read);
-		uint32_t size = *(uint32_t*)cur;
+		uint32_t size = Swap_LitToUInt32(*(uint32_t*)cur);
 		read += 4;
 
 		num_tex++;
@@ -46,7 +46,7 @@ bool LMP_Load(const char* filename, pics_s& pics) {
 		read = 0;
 		while (read < sz) {
 			const uint8_t* cur = ((const uint8_t*)buf + read);
-			uint32_t size = *(uint32_t*)cur;
+			uint32_t size = Swap_LitToUInt32(*(uint32_t*)cur);
 			read += 4;
 
 			if (size) {

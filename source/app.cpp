@@ -186,6 +186,10 @@ int	App::GetTerrainModOptions() const {
 	return terrain_mod_options_;
 }
 
+void App::ExportTerrainToRaw(Level::export_size_t sz) {
+	level_.ExportTerrainToRaw(sz);
+}
+
 // events
 void App::OnWindowResize(int width, int height) {
 	window_state_.viewport_width_ = std::max(1, width);

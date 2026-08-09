@@ -18,6 +18,12 @@ public:
 		IRenderResLoader*	render_res_loader_;
 	};
 
+	enum class export_size_t {
+		SIZE_4K,
+		SIZE_8K,
+		SIZE_16K
+	};
+
 	Level();
 	~Level();
 
@@ -27,6 +33,8 @@ public:
 	void					Unload();
 
 	int						GetLevelNo() const;
+
+	void					ExportTerrainToRaw(export_size_t sz);
 
 	void					Update(update_params_s & params);
 
@@ -44,6 +52,8 @@ private:
 
 	fixed_size_item_pool_s	dyn_cube_item_pool_;
 	dyn_cube_s *			root_dyn_cube_;
+
+	glm::vec3				start_pos_;
 
 	bool					loaded_;
 

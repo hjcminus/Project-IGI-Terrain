@@ -20,7 +20,7 @@ Level::Level():
 	root_dyn_cube_(nullptr),
 	loaded_(false)
 {
-	// do nothing
+	start_pos_ = glm::vec3(0.0f);
 }
 
 Level::~Level() {
@@ -72,6 +72,8 @@ bool Level::Load(load_params_s& params, glm::vec3& start_pos, float& start_yaw) 
 
 		terrain_.Load(terrain_load_params);
 
+		start_pos_ = start_pos;	// backup start position
+
 	}
 	catch (const std::exception&) {
 		delete qsc_objects;
@@ -97,11 +99,78 @@ void Level::Unload() {
 	dyn_cube_item_pool_.Shutdown();
 	root_dyn_cube_ = nullptr;
 
+	cur_level_no_ = 0;
+
 	loaded_ = false;
 }
 
 int	Level::GetLevelNo() const {
 	return cur_level_no_;
+}
+
+void Level::ExportTerrainToRaw(export_size_t sz) {
+	if (cur_level_no_ < MIN_LEVEL_NO || cur_level_no_ > MAX_LEVEL_NO) {
+		Log(log_type_t::LOG_ERROR, __FILE__, __LINE__, "Level not loaded\n");
+		return;
+	}
+
+
+	int export_grid_size = 4096;
+	if (sz == export_size_t::SIZE_8K) {
+		export_grid_size = 8192;
+	}
+	else if (sz == export_size_t::SIZE_16K) {
+		export_grid_size = 16384;
+	}
+
+	float* raw_buf = (float*)MEM_ALLOC(sizeof(float) * SQUARE(export_grid_size + 1));
+	if (!raw_buf) {
+		Log(log_type_t::LOG_ERROR, __FILE__, __LINE__, "Could not allocate memory to store raw values.\n");
+		return;
+	}
+
+	int player_start_ix = (int)start_pos_.x;
+	int player_start_iy = (int)start_pos_.y;
+
+	// align to grid
+	player_start_ix = (player_start_ix + (LEAF_CUBE_SIZE - 1)) & ~LEAF_CUBE_SIZE;
+	player_start_iy = (player_start_iy + (LEAF_CUBE_SIZE - 1)) & ~LEAF_CUBE_SIZE;
+
+	int export_start_x = player_start_ix - (export_grid_size >> 1) * LEAF_CUBE_SIZE;
+	int export_start_y = player_start_iy - (export_grid_size >> 1) * LEAF_CUBE_SIZE;
+
+
+	int print_percent = 0;
+	printf("progress: %3d%%", print_percent);
+
+	constexpr float ONE_OVER_16K = 1.0f / 16384.0f;	// convert to 1/4 meter
+
+	for (int y_idx = 0; y_idx <= export_grid_size; ++y_idx) {
+		for (int x_idx = 0; x_idx <= export_grid_size; ++x_idx) {
+			float z = 0.0f;
+			GetTerrainZ(glm::vec3((float)export_start_x + x_idx * LEAF_CUBE_SIZE, (float)export_start_y + y_idx * LEAF_CUBE_SIZE, 0.0f), z);
+			raw_buf[y_idx * (export_grid_size + 1) + x_idx] = z * ONE_OVER_16K;	// convert to 1/4 meter
+		}
+
+		int cur_percent = (y_idx + 1) * 100 / (export_grid_size + 1);
+		if (cur_percent > print_percent) {
+			printf("\b\b\b\b%3d%%", cur_percent);
+			print_percent = cur_percent;
+		}
+	}
+
+	printf("\n");
+
+	char save_filename[1024];
+
+	Str_SPrintf(save_filename, 1024, "%s/missions/location0/level%d/terrain%d_%dk.raw",
+		g_folders.res_folder_, cur_level_no_, cur_level_no_, export_grid_size >> 10);
+
+	if (File_SaveBinary(save_filename, raw_buf, sizeof(float) * SQUARE(export_grid_size + 1))) {
+		Log(log_type_t::LOG_INFOR, __FILE__, __LINE__, "%s saved\n", save_filename);
+	}
+
+	MEM_FREE_(raw_buf);
 }
 
 void Level::Update(update_params_s& params) {

@@ -1,10 +1,10 @@
 # Brief
 
-This project is the result of analysis decompiled IGI.exe c code from IDA Pro 7.9. <br>
+This project is the result of an analysis of decompiled IGI.exe c code from IDA Pro 7.9. <br>
 
-It use OpenGL as rendering API. <br>
-Use shaders to replace old Direct3D7 fixed function pipeline. <br>
-Use glut as application framework <br>
+It uses OpenGL as the rendering API. <br>
+Use shaders to replace the old Direct3D7 fixed function pipeline. <br>
+Use glut as the application framework <br>
 and migrate from x86 to x64 platform.
 
 # Folder structure
@@ -20,7 +20,7 @@ and migrate from x86 to x64 platform.
 
 # How to build
 
-Note: Only tested on x64 platform.
+Note: This program is only tested on the x64 platform.
 
 ## Build on windows
 
@@ -30,11 +30,11 @@ Execute these commands or just run make.bat <br>
 &gt; cd vcbuild <br>
 &gt; cmake .. <br>
 
-This will generate igi_terrain.sln (or igi_terrain.xsln for msvc2026) in vcbuild folder.
+This will generate igi_terrain.sln (or igi_terrain.xsln for msvc2026) in the vcbuild folder.
 
 ## Build on ubuntu
 
-You need to install glut, glew development packages. <br>
+You need to install the glut and glew development packages. <br>
 
 $ sudo apt install freeglut3-dev <br>
 $ sudo apt install libglew-dev <br>
@@ -46,7 +46,7 @@ $ cd build <br>
 $ cmake .. <br>
 $ make <br>
 
-The output binary file will write to bin folder.
+The output binary file will be written to the bin folder.
 
 # Command line options:
 
@@ -139,24 +139,24 @@ The output binary file will write to bin folder.
 
 ## World coordinate
 
-Right-handed, with y axis point forward, x axis point to right and z axis point up. <br>
-YAW is 0 when player facing Y axis, counter-clock wise is positive. <br>
-World range in each dimension is [-2^30, 2^30], 4096 world unit represent one meter.
+Right-handed, with the y-axis pointing forward, x-axis pointing to the right and the z-axis pointing up. <br>
+YAW is 0 when the player is facing the y-axis, counter-clockwise is positive. <br>
+The world range in each dimension is [-2^30, 2^30], 4096 world units represent one meter.
 
 The entire terrain mesh size is 128K * 128K. <br>
 
    
 ## Space partition and LOD
 
-The algorithm use octree to partition the world. <br>
+The algorithm uses and octree to partition the world. <br>
 Each octree node is called a cube. <br>
 The root cube size is 2^31, with lod level 0, <br>
 leaf cube size is 2^15 (32768), with lod level 16.
 
-The octree is different from traditional data structure. 
-child cube can be linked to different parent cubes even not has the same lod level,
-and each cube stored a transform flag (0-7) to change layout of linked mesh (defined in *.cmd file).
-The algorithm use the fractal nature of terrain, that's why the game can render a very large scene with very small ctr file.
+The octree is different from traditional data structures. 
+A child cube can be linked to different parent cubes even if they do not have the same lod level,
+and each cube stored a transform flag (0-7) to change the layout of the linked mesh (defined in *.cmd file).
+The algorithm uses the fractal nature of terrain. That's why the game can render a very large scene with a very small ctr file.
 
 ### cube transform flags
 
@@ -200,13 +200,13 @@ The algorithm use the fractal nature of terrain, that's why the game can render 
 
 In each frame, if a cube is too coarse (lod level < 7) or out-of view frustum, the cube will be clipped away.
 
-Cube mesh contain parent vertices & child vertices.
-child vertices can be split from or merge to parent vertices based on LOD level of the cube.
+A cube mesh contains parent vertices and child vertices.
+Child vertices can be split from or merged to parent vertices based on the LOD level of the cube.
 
-Since generate cube mesh is time expensive, so the algorithm use a cache to speedup this calculation,
-leverage the frame-to-frame coherence. <br>
+Since generatING cube mesh is time-expensive, the algorithm uses a cache to speed up this calculation,
+leveraging the frame-to-frame coherence. <br>
 
-Here is a simplified recursive version of LUA like pseudo code to demonstrates how to determine cubes to rendering: <br>
+Here is a simplified recursive version of LUA-like pseudo code to demonstrate how to determine cubes to rendering: <br>
 
 	function generate_render_cube(cube)
 		if cube_not_clipped_by_frustum(cube) then
@@ -231,15 +231,15 @@ Here is a simplified recursive version of LUA like pseudo code to demonstrates h
 
 ### Some drawback
 
-1. This algorithm use distance base geo-morphing (also texture morphing, only relevant‌ to observer's position, irrelevant‌ to observer's orientation). <br>
-   without pixel error control, so it will show rapid geometry morphing artifact. (This problem is reduced in IGI2).
+1. This algorithm uses distance-based geo-morphing and texture morphing, only relevant‌ to the observer's position, and irrelevant‌ to the observer's orientation, <br>
+without pixel error control, so it will show rapid geometry morphing artifacts. (This problem is reduced in IGI2).
 
-2. This algorithm dose not support T-junction free.
-   e.g. in level 9, player can see gap between different cubes when approaching the cliff.
+2. This algorithm does not support T-junction-free geometry.
+   For example, in level 9, the player can see gaps between different cubes when approaching the cliff.
 
 # Note
 
-This project does not do a thorough testing, crash might occur occasionally.
+This project did not undergo thorough testing; crashes might occur occasionally.
 Feel free to report bugs to me. :)
 
 # References

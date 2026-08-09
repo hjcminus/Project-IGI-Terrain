@@ -376,8 +376,12 @@ bool Terrain::LoadCTRFile(load_params_s & params) {
 
 		memcpy(dst, src, sizeof(*src));
 
+		for (int j = 0; j < 8; ++j) {
+			dst->children_[j] = Swap_LitToInt16(src->children_[j]);
+		}
+
 		// link to cmd item
-		dst->cmd_ = (cmd_item_s*)((char*)cmd_ + src->cmd_offset_);
+		dst->cmd_ = (cmd_item_s*)((char*)cmd_ + Swap_LitToUInt32(src->cmd_offset_));
 	}
 
 	CTR_Free(ctr_file_contents);
@@ -459,7 +463,7 @@ bool Terrain::LoadBITFile(load_params_s & params) {
 	uint8_t* cur_body = body;
 
 	for (int i = 0; i < MAX_TEX_MOD; ++i) {
-		uint32_t sz = head[i].size_;
+		uint32_t sz = Swap_LitToUInt32(head[i].size_);
 		if (sz) {
 			int32_t cur_body_sz = (sz * sz) / 8;	// each slot is one bit
 			bitmap_items_[i] = cur_body;
@@ -498,7 +502,7 @@ bool Terrain::LoadHMPFile(load_params_s & params) {
 	const int8_t * cur_body = body;
 
 	for (int i = 0; i < MAX_HMP; ++i) {
-		uint32_t sz = head[i].size_;
+		uint32_t sz = Swap_LitToUInt32(head[i].size_);
 		if (sz) {
 			// real size is power of 2 + 1
 			int32_t cur_body_sz = SQUARE(sz + 1);
@@ -691,7 +695,7 @@ void Terrain::LoadTerrainLightMapInfo(ILevelDynCube* level_dyn_cube, const QSC* 
 #endif
 
 		if (num_terrain_light_map_ >= MAX_LMP) {
-			Log(log_type_t::LOG_ERROR, __FILE__, __LINE__, "Too many lightmaps when generated");
+			Log(log_type_t::LOG_ERROR, __FILE__, __LINE__, "Too many lightmaps when generated\n");
 			return;
 		}
 
@@ -744,7 +748,7 @@ void Terrain::LoadHeightMapInfo(ILevelDynCube* level_dyn_cube, const QSC* qsc_ob
 		const QSC::arg_s* a = func->args_;
 
 		if (num_height_map_ >= MAX_HMP) {
-			Log(log_type_t::LOG_ERROR, __FILE__, __LINE__, "Too many texturemodfiers");
+			Log(log_type_t::LOG_ERROR, __FILE__, __LINE__, "Too many texturemodfiers\n");
 			return;
 		}
 
@@ -842,7 +846,7 @@ void Terrain::LoadDiscardTerrainInfo(ILevelDynCube* level_dyn_cube, const QSC* q
 		const QSC::arg_s* a = func->args_;
 
 		if (num_discard_terrain_ >= MAX_DISCARD_TERRAIN) {
-			Log(log_type_t::LOG_ERROR, __FILE__, __LINE__, "Too many discard terrain");
+			Log(log_type_t::LOG_ERROR, __FILE__, __LINE__, "Too many discard terrain\n");
 			return;
 		}
 
@@ -994,6 +998,14 @@ void Terrain::Update(update_params_s& params, const dyn_cube_s* root_dyn_cube) {
 bool Terrain::GetZ(const dyn_cube_s* root_dyn_cube, const glm::vec3& pos, float & ret_z) {
 	get_z_pos_ = pos;
 
+	get_z_ix_ = (int)pos.x;
+	get_z_iy_ = (int)pos.y;
+
+	float fx = pos.x - (float)get_z_ix_;
+	float fy = pos.y - (float)get_z_iy_;
+
+	get_z_is_int_pos_ = (std::fabs(fx) < 0.001f) && (std::fabs(fy) < 0.001f);
+
 	glm::ivec3 cube_pos(0);
 	return RecursiveGetZ(root_dyn_cube, ctr_ + 1, cube_pos, 0, ROOT_CUBE_HALF_SIZE, 0, ret_z);
 }
@@ -1048,7 +1060,7 @@ void Terrain::GenerateRenderCube(const dyn_cube_s* root_dyn_cube,
 		)
 		{
 			if (stack_size > 16) {
-				Log(log_type_t::LOG_FATAL, __FILE__, __LINE__, "stack overflow\n");
+				Log(log_type_t::LOG_FATAL, __FILE__, __LINE__, "stack overflow");
 				return;
 			}
 
@@ -1076,7 +1088,7 @@ void Terrain::GenerateRenderCube(const dyn_cube_s* root_dyn_cube,
 	auto PopFromStack = [this, &stack, &stack_size]()
 		{
 			if (stack_size < 0) {
-				Log(log_type_t::LOG_FATAL, __FILE__, __LINE__, "stack underflow\n");
+				Log(log_type_t::LOG_FATAL, __FILE__, __LINE__, "stack underflow");
 				return;
 			}
 
